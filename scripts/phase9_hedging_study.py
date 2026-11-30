@@ -277,13 +277,66 @@ def analyse(out, T):
     plt.close(fig)
 
 
+# --- exploratory (post hoc; NOT part of the frozen protocol) -----------------------------------------
+
+def explore_stage(out):
+    """Diagnose the mechanism behind the frozen results. Variants (daily rebalancing, 1 bp):
+    sigma fixed at entry from each forecast (level only, no daily re-estimation), and the realised
+    volatility of the whole window held fixed (a cleaner perfect-volatility benchmark than the
+    pre-registered remaining-window oracle). Results go to exploratory/ and change no verdict."""
+    from mc_greeks import hedging as hg
+    inp = pd.read_csv(out / "inputs.csv.gz")
+    dates = pd.to_datetime(inp.date)
+    dd = dates.to_numpy().astype("datetime64[D]")
+    S, r, vix = inp.S.to_numpy(), inp.r.to_numpy(), inp.vix.to_numpy() / 100
+    n_win = windows(dates)
+    complete = dd + np.timedelta64(30, "D") <= dd[-1]
+    rows = []
+    for e in [e for e in range(len(inp)) if complete[e] and dates[e] >= pd.Timestamp("2019-01-02")]:
+        x = e + n_win[e]
+        idx = np.arange(e, x)
+        Trem = (dd[x] - dd[idx]).astype(float) / 365.0
+        K = S[e]
+        prem = hg.bs_call(S[e], K, Trem[0], vix[e])
+        sig = {"implied_entry": vix[e], "oracle_full_window": math.sqrt(np.sum(r[e + 1:x + 1] ** 2) / Trem[0])}
+        for k in FORECAST_RULES:
+            sig[f"{k}_fixed_at_entry"] = math.sqrt(inp[f"v_{k}"].iloc[e] * n_win[e] / Trem[0])
+        for name, s in sig.items():
+            o = hg.short_call_pnl(S[e:x + 1], K, prem, hg.hedge_holdings(S[idx], K, Trem, np.full(len(idx), s)), 1e-4)
+            rows.append(dict(entry=e, date=inp.date.iloc[e], expiry=inp.date.iloc[x], rule=name, X=o["pnl"] / S[e] * 1e4))
+    E = pd.DataFrame(rows)
+    E["date"], E["expiry"] = pd.to_datetime(E.date), pd.to_datetime(E.expiry)
+    hold0 = pd.Timestamp("2024-01-01")
+    E["period"] = np.where(E.date >= hold0, "holdout", np.where(E.expiry < hold0, "development", "purged"))
+    rng = np.random.default_rng(CFG["seed"] + 1)
+    res = {}
+    for p in ("development", "holdout"):
+        P = E[E.period == p].pivot_table(index="entry", columns="rule", values="X").sort_index()
+        base = P["implied_entry"].to_numpy()
+        res[p] = {}
+        for k in P.columns:
+            xa = P[k].to_numpy()
+            bs = []
+            for _ in range(NBOOT):
+                i = block_boot(len(xa), rng)
+                bs.append(xa[i].var(ddof=1) / base[i].var(ddof=1))
+            res[p][k] = {"sd_bp": round(float(xa.std(ddof=1)), 2), "var_ratio_vs_implied_entry": round(float(xa.var(ddof=1) / base.var(ddof=1)), 3),
+                         "ci": [round(float(np.percentile(bs, 2.5)), 3), round(float(np.percentile(bs, 97.5)), 3)], "mean_bp": round(float(xa.mean()), 2)}
+    d = out / "exploratory"
+    d.mkdir(exist_ok=True)
+    (d / "fixed_sigma_variants.json").write_text(json.dumps(res, indent=2))
+    print(json.dumps(res, indent=1))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("stage", choices=["forecast", "run"])
+    ap.add_argument("stage", choices=["forecast", "run", "explore"])
     ap.add_argument("--quick", action="store_true")
     a = ap.parse_args()
     out = outdir(a.quick)
     if a.stage == "forecast":
         forecast_stage(out, a.quick)
-    else:
+    elif a.stage == "run":
         run_stage(out, a.quick)
+    else:
+        explore_stage(out)

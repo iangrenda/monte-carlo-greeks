@@ -1,0 +1,235 @@
+{
+  "n_trades": {
+    "development": 1239,
+    "holdout": 696,
+    "purged": 19
+  },
+  "G1_sd_ratio_vs_none": {
+    "implied_entry": 0.229,
+    "implied_current": 0.241,
+    "ewma": 0.262,
+    "garch": 0.26,
+    "har": 0.259,
+    "chronos_vix": 0.257,
+    "realised_oracle": 0.296
+  },
+  "G1_pass": true,
+  "G2": {
+    "ewma": {
+      "var_ratio": 1.309,
+      "ci": [
+        0.982,
+        1.624
+      ],
+      "p_holm": 1.0
+    },
+    "garch": {
+      "var_ratio": 1.29,
+      "ci": [
+        0.945,
+        1.566
+      ],
+      "p_holm": 1.0
+    },
+    "har": {
+      "var_ratio": 1.279,
+      "ci": [
+        0.952,
+        1.51
+      ],
+      "p_holm": 1.0
+    },
+    "chronos_vix": {
+      "var_ratio": 1.266,
+      "ci": [
+        0.963,
+        1.534
+      ],
+      "p_holm": 1.0
+    }
+  },
+  "G2_pass": false,
+  "G3": {
+    "ewma": {
+      "var_ratio": 1.18,
+      "ci": [
+        0.948,
+        1.326
+      ],
+      "p_holm": 1.0
+    },
+    "garch": {
+      "var_ratio": 1.163,
+      "ci": [
+        0.922,
+        1.293
+      ],
+      "p_holm": 1.0
+    },
+    "har": {
+      "var_ratio": 1.153,
+      "ci": [
+        0.923,
+        1.302
+      ],
+      "p_holm": 1.0
+    },
+    "chronos_vix": {
+      "var_ratio": 1.142,
+      "ci": [
+        0.941,
+        1.262
+      ],
+      "p_holm": 1.0
+    }
+  },
+  "G3_pass": false,
+  "G4": {
+    "var_ratio": 0.982,
+    "ci": [
+      0.937,
+      1.112
+    ],
+    "p_two_sided": 0.804
+  },
+  "G5_share_of_gap_closed": {
+    "implied_current": 0.163,
+    "ewma": 0.461,
+    "garch": 0.432,
+    "har": 0.416,
+    "chronos_vix": 0.397,
+    "realised_oracle": 1.0
+  },
+  "holdout_sd_bp": {
+    "none": 229.41,
+    "implied_entry": 52.48,
+    "implied_current": 55.27,
+    "ewma": 60.04,
+    "garch": 59.6,
+    "har": 59.35,
+    "chronos_vix": 59.05,
+    "realised_oracle": 67.84
+  },
+  "holdout_mean_bp": {
+    "none": -25.11,
+    "implied_entry": 38.14,
+    "implied_current": 41.77,
+    "ewma": 34.76,
+    "garch": 37.02,
+    "har": 36.53,
+    "chronos_vix": 37.83,
+    "realised_oracle": 39.83
+  },
+  "holdout_cvar5_bp": {
+    "none": -650.91,
+    "implied_entry": -120.24,
+    "implied_current": -128.71,
+    "ewma": -154.11,
+    "garch": -151.23,
+    "har": -151.9,
+    "chronos_vix": -149.83,
+    "realised_oracle": -183.77
+  },
+  "development_sd_bp": {
+    "none": 270.14,
+    "implied_entry": 68.58,
+    "implied_current": 78.72,
+    "ewma": 84.59,
+    "garch": 89.75,
+    "har": 74.38,
+    "chronos_vix": 91.82,
+    "realised_oracle": 117.83
+  },
+  "development_var_ratio_vs_implied_entry": {
+    "ewma": 1.521,
+    "garch": 1.713,
+    "har": 1.176,
+    "chronos_vix": 1.793
+  },
+  "G6_holdout_1bp": {
+    "chronos_vix|band:0.02": [
+      58.93,
+      2.498
+    ],
+    "chronos_vix|band:0.05": [
+      59.52,
+      2.375
+    ],
+    "chronos_vix|band:0.1": [
+      56.9,
+      2.131
+    ],
+    "chronos_vix|band:0.2": [
+      55.14,
+      1.868
+    ],
+    "chronos_vix|daily": [
+      59.05,
+      2.536
+    ],
+    "chronos_vix|every:2": [
+      65.62,
+      2.171
+    ],
+    "chronos_vix|every:5": [
+      66.97,
+      1.795
+    ],
+    "garch|band:0.02": [
+      59.61,
+      2.485
+    ],
+    "garch|band:0.05": [
+      58.08,
+      2.366
+    ],
+    "garch|band:0.1": [
+      57.57,
+      2.125
+    ],
+    "garch|band:0.2": [
+      54.54,
+      1.846
+    ],
+    "garch|daily": [
+      59.6,
+      2.525
+    ],
+    "garch|every:2": [
+      67.08,
+      2.16
+    ],
+    "garch|every:5": [
+      67.85,
+      1.791
+    ],
+    "implied_current|band:0.02": [
+      54.76,
+      2.371
+    ],
+    "implied_current|band:0.05": [
+      53.8,
+      2.237
+    ],
+    "implied_current|band:0.1": [
+      50.42,
+      2.001
+    ],
+    "implied_current|band:0.2": [
+      56.82,
+      1.742
+    ],
+    "implied_current|daily": [
+      55.27,
+      2.412
+    ],
+    "implied_current|every:2": [
+      64.76,
+      2.087
+    ],
+    "implied_current|every:5": [
+      65.37,
+      1.753
+    ]
+  }
+}

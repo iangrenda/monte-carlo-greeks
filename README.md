@@ -372,6 +372,34 @@ HF_HUB_OFFLINE=1 ~/.venvs/chronos/Scripts/python scripts/phase8_variance_premium
 ~/.venvs/chronos/Scripts/python scripts/phase8_variance_premium_study.py analyse
 ```
 
+## Phase 9: do volatility forecasts improve delta hedging?
+
+📊 **[Results](docs/PHASE9_RESULTS.md)**
+
+Protocol frozen in `510f65a`. Synthetic Black–Scholes prices at the VIX on real S&P 500 paths:
+1,954 short 30-day at-the-money calls, hedged daily.
+
+* **Hedging works:** it cuts the spread of outcomes by 70–77%.
+* **Forecasts do not help.** Computing Delta from EWMA, GARCH, HAR or Chronos-2 + VIX forecasts
+  made the hedged P&L *more* variable than hedging at the implied volatility fixed at entry
+  (holdout variance ratios 1.27–1.31; development 1.18–1.79). Chronos-2 and GARCH are
+  indistinguishable.
+* **Exploratory diagnosis.**
+  * Forecasts held fixed at entry hedge exactly as well as implied volatility. The damage comes
+    from re-estimating volatility daily, which moves Delta without any price move.
+  * Even perfect foresight of the window's realised volatility raised the variance (1.5–2.4×),
+    as the hedge-error formula predicts.
+* **Next lever:** how Delta responds to price when implied volatility moves with the index
+  (minimum-variance delta), not the volatility level.
+
+```bash
+HF_HUB_OFFLINE=1 ~/.venvs/chronos/Scripts/python scripts/phase9_hedging_study.py forecast
+```
+
+```bash
+~/.venvs/mc-greeks/Scripts/python scripts/phase9_hedging_study.py run
+```
+
 ---
 
 ## Phase 1: key findings (European payoffs)
@@ -526,7 +554,7 @@ print(est.value, "+/-", est.stderr, " exact:", analytical.greek(PAPER_PAYOFF, PA
 pytest
 ```
 
-436 tests cover:
+441 tests cover:
 
 * closed forms against high-order numerical derivatives;
 * the Malliavin and pathwise weights against quadrature, to 10⁻⁷, with no
@@ -582,6 +610,7 @@ src/mc_greeks/
   implied_vol.py       phase 8: Black-76 on the forward, Greeks, implied vol, forward from put-call parity
   market_data.py       phase 8: point-in-time option-quote schema, CSV ingestion, validation, synthetic fixtures
   options_backtest.py  phase 8: cash-flow ledger, bid/ask fills, settlement, delta hedging with a proxy
+  hedging.py           phase 9: discrete delta hedging of a short call along an observed path (rebalancing policies, costs)
   visualization.py     figures
   config.py            quick / research configurations, seeds, paper table
 scripts/               one script per experiment + full_experiment.py + figures.py (phase-N studies: phaseN_*.py)

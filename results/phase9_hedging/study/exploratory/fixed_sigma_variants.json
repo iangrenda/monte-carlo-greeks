@@ -1,0 +1,114 @@
+{
+  "development": {
+    "chronos_vix_fixed_at_entry": {
+      "sd_bp": 70.93,
+      "var_ratio_vs_implied_entry": 1.07,
+      "ci": [
+        0.846,
+        1.397
+      ],
+      "mean_bp": 42.24
+    },
+    "ewma_fixed_at_entry": {
+      "sd_bp": 68.82,
+      "var_ratio_vs_implied_entry": 1.007,
+      "ci": [
+        0.894,
+        1.211
+      ],
+      "mean_bp": 40.97
+    },
+    "garch_fixed_at_entry": {
+      "sd_bp": 69.9,
+      "var_ratio_vs_implied_entry": 1.039,
+      "ci": [
+        0.962,
+        1.198
+      ],
+      "mean_bp": 41.27
+    },
+    "har_fixed_at_entry": {
+      "sd_bp": 68.33,
+      "var_ratio_vs_implied_entry": 0.993,
+      "ci": [
+        0.84,
+        1.203
+      ],
+      "mean_bp": 40.5
+    },
+    "implied_entry": {
+      "sd_bp": 68.58,
+      "var_ratio_vs_implied_entry": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "mean_bp": 41.67
+    },
+    "oracle_full_window": {
+      "sd_bp": 105.77,
+      "var_ratio_vs_implied_entry": 2.378,
+      "ci": [
+        1.112,
+        3.64
+      ],
+      "mean_bp": 37.5
+    }
+  },
+  "holdout": {
+    "chronos_vix_fixed_at_entry": {
+      "sd_bp": 51.91,
+      "var_ratio_vs_implied_entry": 0.979,
+      "ci": [
+        0.899,
+        1.171
+      ],
+      "mean_bp": 37.6
+    },
+    "ewma_fixed_at_entry": {
+      "sd_bp": 53.33,
+      "var_ratio_vs_implied_entry": 1.033,
+      "ci": [
+        0.945,
+        1.264
+      ],
+      "mean_bp": 36.09
+    },
+    "garch_fixed_at_entry": {
+      "sd_bp": 52.28,
+      "var_ratio_vs_implied_entry": 0.992,
+      "ci": [
+        0.929,
+        1.123
+      ],
+      "mean_bp": 37.21
+    },
+    "har_fixed_at_entry": {
+      "sd_bp": 53.55,
+      "var_ratio_vs_implied_entry": 1.041,
+      "ci": [
+        0.989,
+        1.121
+      ],
+      "mean_bp": 36.85
+    },
+    "implied_entry": {
+      "sd_bp": 52.48,
+      "var_ratio_vs_implied_entry": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ],
+      "mean_bp": 38.14
+    },
+    "oracle_full_window": {
+      "sd_bp": 64.28,
+      "var_ratio_vs_implied_entry": 1.5,
+      "ci": [
+        1.03,
+        1.841
+      ],
+      "mean_bp": 37.52
+    }
+  }
+}
