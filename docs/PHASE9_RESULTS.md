@@ -114,8 +114,8 @@ the whole trade:
   to **keep hedging at that implied volatility**, and to avoid trading on small Delta changes.
 * **The lever that remains is how Delta should respond to price, not the volatility level.**
   Implied volatility rises when the index falls. A Delta that accounts for that correlation
-  (the "minimum-variance delta" of Hull & White 2017; cite after checking) is the natural
-  next, pre-registerable test on the same free data.
+  (the "minimum-variance delta" of Hull & White 2017) is the natural next, pre-registerable
+  test on the same free data; see [Phase 9B](PHASE9B_RESULTS.md).
 
 ## 7. Limitations
 

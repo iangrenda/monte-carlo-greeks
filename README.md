@@ -400,6 +400,27 @@ HF_HUB_OFFLINE=1 ~/.venvs/chronos/Scripts/python scripts/phase9_hedging_study.py
 ~/.venvs/mc-greeks/Scripts/python scripts/phase9_hedging_study.py run
 ```
 
+## Phase 9B: minimum-variance delta
+
+📊 **[Results](docs/PHASE9B_RESULTS.md)**
+
+Protocol frozen in `6553177`. The same 1,954 trades, hedged with δ_BS + vega·β/S
+(Hull & White 2017), where β is the past-only regression slope of VIX changes on index returns
+(about −1.4).
+
+* **Pre-registered tests fail.** Holdout variance ratio vs the daily Black–Scholes delta 0.83
+  [0.59, 1.58] (p = 0.28); vs implied-at-entry 0.92 (Holm p = 0.77).
+* **Descriptive.**
+  * Daily hedging errors fall 40–46% (Hull–White's metric).
+  * Development variance ratio 0.53.
+  * Holdout 5% CVaR improves from −129 to −87 bp.
+* **Exploratory.** Over a whole trade the adjustment acts like holding about 0.09 fewer index
+  units. It trades mean P&L (−9 to −12 bp in a rising market) for a thinner left tail.
+
+```bash
+~/.venvs/mc-greeks/Scripts/python scripts/phase9b_mv_delta_study.py
+```
+
 ---
 
 ## Phase 1: key findings (European payoffs)
@@ -554,7 +575,7 @@ print(est.value, "+/-", est.stderr, " exact:", analytical.greek(PAPER_PAYOFF, PA
 pytest
 ```
 
-441 tests cover:
+444 tests cover:
 
 * closed forms against high-order numerical derivatives;
 * the Malliavin and pathwise weights against quadrature, to 10⁻⁷, with no
@@ -610,7 +631,8 @@ src/mc_greeks/
   implied_vol.py       phase 8: Black-76 on the forward, Greeks, implied vol, forward from put-call parity
   market_data.py       phase 8: point-in-time option-quote schema, CSV ingestion, validation, synthetic fixtures
   options_backtest.py  phase 8: cash-flow ledger, bid/ask fills, settlement, delta hedging with a proxy
-  hedging.py           phase 9: discrete delta hedging of a short call along an observed path (rebalancing policies, costs)
+  hedging.py           phase 9: discrete delta hedging of a short call along an observed path (rebalancing policies, costs);
+                       phase 9B: vega, minimum-variance delta, daily hedging errors
   visualization.py     figures
   config.py            quick / research configurations, seeds, paper table
 scripts/               one script per experiment + full_experiment.py + figures.py (phase-N studies: phaseN_*.py)

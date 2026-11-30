@@ -1,0 +1,13 @@
+{
+  "data_sha256": {
+    "SP500.csv": "70e8bb2a2c0001643681d4d2820247c25be0c97a4615eb7ba34f390419e46be4",
+    "VIXCLS.csv": "2724110ef2d9e5f4c7c64ca1539c50e1a503300aad5946d45b0c733255b32fa9"
+  },
+  "first_date": "2016-11-14",
+  "last_date": "2026-11-09",
+  "git_commit": "c779c08bd0a0e12ee8db44a542a636339eb5141e",
+  "config_last_commit": "6553177778ea93f51b8977dca3d7c35763cd9e05",
+  "quick": false,
+  "block": 21,
+  "nboot": 2000
+}
