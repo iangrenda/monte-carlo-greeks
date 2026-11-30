@@ -72,3 +72,43 @@ def test_hedging_at_the_true_volatility_beats_a_wrong_one():
     assert sd[0.25] < 0.9 * sd[0.15] and sd[0.25] < 0.9 * sd[0.35]
     # and the mean is the value difference V(0.20) - V(0.25) when hedging at the true volatility
     assert np.mean(res[0.25]) == pytest.approx(hg.bs_call(100, 100, T0, 0.2) - hg.bs_call(100, 100, T0, 0.25), abs=0.03)
+
+
+# --- Phase 9B ---------------------------------------------------------------------------------------
+
+def test_vega_and_mv_delta():
+    p = BlackScholesParams(100.0, 0.0, 0.2, 0.25)
+    assert float(hg.bs_call_vega(100.0, 103.0, 0.25, 0.2)) == pytest.approx(analytical.call_vega(p, 103.0), rel=1e-12)
+    d, v = float(hg.bs_call_delta(100.0, 103.0, 0.25, 0.2)), float(hg.bs_call_vega(100.0, 103.0, 0.25, 0.2))
+    assert float(hg.mv_delta(100.0, 103.0, 0.25, 0.2, -1.0)) == pytest.approx(d - v / 100.0)
+    assert float(hg.mv_delta(100.0, 103.0, 0.25, 0.2, 0.0)) == pytest.approx(d)
+
+
+def test_daily_errors_telescope_to_the_terminal_pnl():
+    rng = np.random.default_rng(2)
+    S = 100 * np.exp(np.cumsum(np.r_[0.0, 0.01 * rng.standard_normal(10)]))
+    sig = 0.2 + 0.02 * rng.standard_normal(11)
+    T = (10 - np.arange(11)) / 365
+    h = hg.bs_call_delta(S[:-1], 100.0, T[:-1], sig[:-1])
+    prem = hg.bs_call(S[0], 100.0, T[0], sig[0])
+    e = hg.daily_hedge_errors(S, 100.0, T, sig, h)
+    assert e.sum() == pytest.approx(hg.short_call_pnl(S, 100.0, prem, h)["pnl"], rel=1e-10, abs=1e-12)
+
+
+def test_mv_delta_reduces_hedging_error_variance_under_leverage():
+    """Simulated market: implied vol moves with returns, dsigma = beta r + noise (beta = -1),
+    option marked at Black-Scholes(sigma_t). The minimum-variance delta must give a smaller
+    variance of daily hedging errors than the Black-Scholes delta of the mark."""
+    rng = np.random.default_rng(3)
+    beta, n, T0 = -1.0, 21, 30 / 365
+    eb, em = [], []
+    for _ in range(2000):
+        r = 0.011 * rng.standard_normal(n)
+        S = 100 * np.exp(np.cumsum(np.r_[0.0, r]))
+        sig = np.maximum(0.2 + np.cumsum(np.r_[0.0, beta * r + 0.004 * rng.standard_normal(n)]), 0.05)
+        T = T0 * (1 - np.arange(n + 1) / n)
+        hb = hg.bs_call_delta(S[:-1], 100.0, T[:-1], sig[:-1])
+        hm = hg.mv_delta(S[:-1], 100.0, T[:-1], sig[:-1], beta)
+        eb.append(hg.daily_hedge_errors(S, 100.0, T, sig, hb))
+        em.append(hg.daily_hedge_errors(S, 100.0, T, sig, hm))
+    assert np.var(np.concatenate(em)) < 0.8 * np.var(np.concatenate(eb))

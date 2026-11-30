@@ -1,0 +1,24 @@
+{
+  "_purpose": "Phase 9B. Frozen protocol: does a minimum-variance delta, which adjusts the Black-Scholes delta for the tendency of implied volatility to move with the index (Hull & White 2017, J. Banking & Finance 82, 180-190), reduce the variance of delta-hedged option P&L? Public FRED data only; same synthetic trades as Phase 9. Committed before any result is computed.",
+  "frozen_on": "2026-11-30",
+  "motivation": "Phase 9 found that the volatility level used in Delta does not matter, while daily re-estimation hurts. The remaining first-order effect is the covariance between implied-volatility changes and index returns.",
+  "theory": "Mark the option at C_t = BS(S_t, sigma = VIX_t, T_rem). The premium is C_0 and the payoff is C_n, so the hedged P&L of the short call is exactly sum_i (h_i dS_i - dC_i). With dC ~= delta_BS dS + vega dsigma and dsigma = beta dS/S + noise (noise uncorrelated with dS), the per-period variance-minimising holding is h = delta_BS + vega beta / S. If the per-period errors are roughly uncorrelated, this also minimises the terminal variance.",
+  "data": "FRED SP500 and VIXCLS from the first available date (2016-11), as in Phases 7-9; not committed",
+  "trades": "identical to configs/phase9_hedging.json: short 1 at-the-money 30-calendar-day call each trading day from 2019-01-02, premium = Black-Scholes at VIX_entry (r = q = 0), daily close-to-close futures-like hedge, cash settlement, proportional hedge cost 1 bp (0 and 5 bp sensitivity)",
+  "beta": "beta_t = OLS slope of (VIX_s - VIX_{s-1})/100 on r_s over the 500 trading days ending at t (at least 250); uses data up to t only; expected negative",
+  "hedge_rules": {
+    "implied_entry": "delta_BS at sigma = VIX_entry (the Phase-9 best rule)",
+    "implied_current": "delta_BS at sigma = VIX_t (the Black-Scholes delta of the daily mark)",
+    "mv_current": "delta_BS(VIX_t) + vega_BS(VIX_t) beta_t / S_t",
+    "mv_entry": "delta_BS(VIX_entry) + vega_BS(VIX_entry) beta_t / S_t"
+  },
+  "periods": "development: entries from 2019-01-02 with expiry before 2024-01-01; holdout: entries from 2024-01-01 (the Phase 8-9 split)",
+  "inference": "paired block bootstrap over entry dates (block 21, 2000 resamples), one-sided p-values for variance ratios < 1",
+  "hypotheses": {
+    "M1": "Primary: mv_current has lower variance of terminal hedged P&L than implied_current on the holdout (one-sided p < 0.05).",
+    "M2": "mv_current has lower variance than implied_entry on the holdout (Holm with M3).",
+    "M3": "mv_entry has lower variance than implied_entry on the holdout (Holm with M2).",
+    "M4": "Descriptive: the variance of daily hedging errors e_i = h_i dS_i - dC_i (option marked at the VIX), the Hull-White metric, for every rule; the path of beta_t; the average delta adjustment; development results; 0 and 5 bp."
+  },
+  "seed": 20271001
+}

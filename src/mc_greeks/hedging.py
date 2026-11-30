@@ -69,3 +69,38 @@ def short_call_pnl(S_path, K, premium, holdings, cost: float = 0.0) -> dict:
     payoff = max(S[-1] - K, 0.0)
     c = cost * traded
     return {"pnl": premium - payoff + gains - c, "gains": gains, "payoff": payoff, "cost": c, "turnover": traded}
+
+
+# --- Phase 9B: minimum-variance delta and daily hedging errors -----------------------------------
+
+def bs_call_vega(S, K, T, sigma):
+    """dC/dsigma for r = q = 0."""
+    S, T, sigma = np.asarray(S, float), np.asarray(T, float), np.asarray(sigma, float)
+    sv = sigma * np.sqrt(T)
+    d1 = (np.log(S / K) + 0.5 * sv * sv) / sv
+    return S * np.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi) * np.sqrt(T)
+
+
+def mv_delta(S, K, T, sigma, beta):
+    """Minimum-variance delta (Hull & White 2017 form with one sensitivity): delta_BS + vega beta / S,
+    where beta = d sigma_implied / (dS/S)."""
+    return bs_call_delta(S, K, T, sigma) + bs_call_vega(S, K, T, sigma) * np.asarray(beta, float) / np.asarray(S, float)
+
+
+def bs_call_mark(S, K, T, sigma):
+    """Black-Scholes call value at r = q = 0, equal to intrinsic value when T = 0 (vectorised)."""
+    S, T, sigma = np.asarray(S, float), np.asarray(T, float), np.asarray(sigma, float)
+    out = np.maximum(S - K, 0.0)
+    live = T > 0
+    sv = sigma[live] * np.sqrt(T[live])
+    d1 = (np.log(S[live] / K) + 0.5 * sv * sv) / sv
+    out[live] = S[live] * special.ndtr(d1) - K * special.ndtr(d1 - sv)
+    return out
+
+
+def daily_hedge_errors(S_path, K, T_path, sigma_path, holdings):
+    """e_i = h_i (S_{i+1} - S_i) - (C_{i+1} - C_i) with C marked at Black-Scholes(sigma_path).
+    T_path and sigma_path have one entry per date 0..n (T_path[n] = 0). Their sum equals
+    premium - payoff + hedge gains when premium = C_0 (costs excluded)."""
+    C = bs_call_mark(S_path, K, T_path, sigma_path)
+    return np.asarray(holdings, float) * np.diff(np.asarray(S_path, float)) - np.diff(C)
