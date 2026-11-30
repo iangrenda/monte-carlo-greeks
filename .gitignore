@@ -14,3 +14,5 @@ data/
 results/phase7_vol_forecast/*/forecasts.csv.gz
 results/phase7_forecast_greeks/*/curve_forecasts.npz
 results/phase8_variance_premium/*/forecasts.csv.gz
+results/phase9_hedging/*/inputs.csv.gz
+results/phase9_hedging/*/trades.csv.gz

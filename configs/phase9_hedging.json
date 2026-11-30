@@ -1,0 +1,41 @@
+{
+  "_purpose": "Phase 9. Frozen protocol: do volatility forecasts improve a decision, namely delta hedging, by reducing the variance of the hedged profit and loss, rather than by predicting prices? Public FRED data only. Synthetic option prices (Black-Scholes at the VIX) on real S&P 500 paths. Research only. Committed before any hedging result is computed.",
+  "frozen_on": "2026-11-30",
+  "data": "FRED SP500 (close) and VIXCLS (close), as in Phases 7-8; downloaded to data/fred/ (not committed); SHA-256 recorded",
+  "trade": {
+    "position": "short 1 European at-the-money call on the S&P 500 (strike = entry close), notional normalised by the entry level; one new trade every trading day (overlapping)",
+    "expiry": "the last trading day with date <= entry date + 30 calendar days (the Phase 8 window); cash-settled at that day's close",
+    "premium": "Black-Scholes price at sigma = VIX_entry / 100, r = q = 0, time in calendar years (days / 365); identical for every hedging rule",
+    "hedge": "a futures-like instrument with gain Delta_i (S_{i+1} - S_i) over each close-to-close interval; no financing, dividend or basis (stated simplification; carry over 30 days is small and common to all rules)",
+    "rebalancing": "at each close from entry to the day before expiry; the hedge holds +N(d1) index units against the short call (Black-Scholes Delta at the rule's sigma and the remaining calendar time); unwound at expiry",
+    "costs": "proportional, c x |change in hedge units| x S at every trade including the initial hedge and the final unwind; c = 1 basis point (primary), 0 and 5 basis points as sensitivity",
+    "pnl": "X = (premium - payoff + hedge gains - costs) / S_entry, reported in basis points of notional"
+  },
+  "sigma_rules": {
+    "none": "no hedge (reference)",
+    "implied_entry": "sigma = VIX at entry / 100, held fixed (textbook hedging at implied volatility)",
+    "implied_current": "sigma = VIX_t / 100, updated daily",
+    "ewma": "RiskMetrics (0.94) daily variance forecast",
+    "garch": "GARCH(1,1) on up to the last 1000 returns, refitted every 21 days; average daily variance over the next 21 trading days",
+    "har": "log-HAR for the average daily variance over the next 21 trading days, on log average r^2 over the last 1, 5 and 22 days; OLS on past days whose 21-day target was complete by t (expanding; refitted every 21 days); exp(mu + s^2/2)",
+    "chronos_vix": "amazon/chronos-2 zero-shot with the VIX as a past covariate on the trailing 21-day realised-volatility series (512 days of context, cross-learning off); E[Y^2]/252 from the step-21 quantiles (the Phase 8 construction)",
+    "conversion": "every forecast rule gives an average daily variance v_t for the next 21 trading days; over the n_rem remaining trading days sigma_t = sqrt(v_t n_rem / T_rem), T_rem = remaining calendar days / 365, so total variance is matched to the remaining life on the VIX's calendar basis",
+    "realised_oracle": "sigma_t = sqrt(sum of the remaining squared returns / T_rem): uses the future; an upper bound on what a perfect forecast could do, not a rule"
+  },
+  "periods": {
+    "development": "entries from 2019-01-02 whose expiry is before 2024-01-01",
+    "holdout": "entries from 2024-01-01 with a complete window",
+    "note": "the same split as Phase 8; forecasts at every date use only data up to that date"
+  },
+  "inference": "paired comparisons on the same trades; moving-block bootstrap over entry dates (block 21, 2000 resamples) for variance ratios; Holm correction across the four forecast rules (ewma, garch, har, chronos_vix) in G2 and G3",
+  "hypotheses": {
+    "G1": "Sanity: every hedging rule reduces the standard deviation of X by at least half relative to no hedge, on the holdout.",
+    "G2": "Primary: at least one forecast rule has a lower variance of X than implied_entry on the holdout (variance ratio < 1, one-sided block-bootstrap p < 0.05 after Holm).",
+    "G3": "At least one forecast rule has a lower variance of X than implied_current on the holdout (same test).",
+    "G4": "Chronos-2 + VIX versus GARCH: two-sided block-bootstrap test of the variance ratio on the holdout (no direction predicted).",
+    "G5": "Descriptive: the share of the variance gap between implied_entry and the realised oracle closed by each rule, Var(implied_entry) - Var(rule) over Var(implied_entry) - Var(oracle).",
+    "G6": "Descriptive frontier: standard deviation of X against mean hedging cost for sigma in {implied_current, garch, chronos_vix} under daily, every-2-day and every-5-day rebalancing and delta bands of 0.02, 0.05, 0.10, 0.20 (rebalance when |target - held| exceeds the band)."
+  },
+  "also_reported": "mean X (the seller's premium capture, as in Phase 8), 5% CVaR of X, RMS hedge error, results at 0 and 5 basis points, and development-period results",
+  "seed": 20270901
+}
