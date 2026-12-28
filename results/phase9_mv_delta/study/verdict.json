@@ -1,0 +1,126 @@
+{
+  "n_trades": {
+    "development": 1239,
+    "holdout": 696,
+    "purged": 19
+  },
+  "telescoping_max_abs_bp": 3.979039320256561e-13,
+  "M1": {
+    "rule": "mv_current",
+    "versus": "implied_current",
+    "var_ratio": 0.83,
+    "ci": [
+      0.587,
+      1.576
+    ],
+    "p_one_sided": 0.277,
+    "p_holm": 0.277,
+    "pass": false
+  },
+  "M2": {
+    "rule": "mv_current",
+    "versus": "implied_entry",
+    "var_ratio": 0.92,
+    "ci": [
+      0.646,
+      1.594
+    ],
+    "p_one_sided": 0.387,
+    "p_holm": 0.774,
+    "pass": false
+  },
+  "M3": {
+    "rule": "mv_entry",
+    "versus": "implied_entry",
+    "var_ratio": 0.923,
+    "ci": [
+      0.589,
+      1.84
+    ],
+    "p_one_sided": 0.4225,
+    "p_holm": 0.774,
+    "pass": false
+  },
+  "M4": {
+    "development": {
+      "daily_error_mean_square_bp2": {
+        "implied_entry": 305.387,
+        "implied_current": 345.674,
+        "mv_current": 208.947,
+        "mv_entry": 220.035
+      },
+      "gain_vs_implied_current": 0.3955,
+      "gain_vs_implied_entry_mv_entry": 0.2795
+    },
+    "holdout": {
+      "daily_error_mean_square_bp2": {
+        "implied_entry": 229.595,
+        "implied_current": 262.803,
+        "mv_current": 141.438,
+        "mv_entry": 141.333
+      },
+      "gain_vs_implied_current": 0.4618,
+      "gain_vs_implied_entry_mv_entry": 0.3844
+    },
+    "beta": {
+      "min": -1.848,
+      "max": -0.706,
+      "mean_development": -1.339,
+      "mean_holdout": -1.394
+    },
+    "mean_delta_adjustment": {
+      "development|mv_current": -0.0828,
+      "development|mv_entry": -0.083,
+      "holdout|mv_current": -0.0887,
+      "holdout|mv_entry": -0.0889
+    }
+  },
+  "development_sd_bp": {
+    "implied_entry": 68.58,
+    "implied_current": 78.72,
+    "mv_current": 57.33,
+    "mv_entry": 55.63
+  },
+  "development_mean_bp": {
+    "implied_entry": 41.67,
+    "implied_current": 42.85,
+    "mv_current": 34.0,
+    "mv_entry": 32.41
+  },
+  "development_cvar5_bp": {
+    "implied_entry": -139.72,
+    "implied_current": -187.74,
+    "mv_current": -120.94,
+    "mv_entry": -107.99
+  },
+  "development_mean_cost_bp": {
+    "implied_entry": 2.414,
+    "implied_current": 2.401,
+    "mv_current": 2.305,
+    "mv_entry": 2.295
+  },
+  "holdout_sd_bp": {
+    "implied_entry": 52.48,
+    "implied_current": 55.27,
+    "mv_current": 50.34,
+    "mv_entry": 50.42
+  },
+  "holdout_mean_bp": {
+    "implied_entry": 38.14,
+    "implied_current": 41.77,
+    "mv_current": 29.67,
+    "mv_entry": 26.62
+  },
+  "holdout_cvar5_bp": {
+    "implied_entry": -120.24,
+    "implied_current": -128.71,
+    "mv_current": -86.62,
+    "mv_entry": -88.37
+  },
+  "holdout_mean_cost_bp": {
+    "implied_entry": 2.442,
+    "implied_current": 2.412,
+    "mv_current": 2.318,
+    "mv_entry": 2.324
+  }
+}
